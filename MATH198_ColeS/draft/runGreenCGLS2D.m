@@ -234,6 +234,7 @@ else
     noiseNormForStopping = 0;  % Zero disables the noise-level condition
 end
 
+tic;
 [w_cgls,info_cgls] = solver_CGLS( ...
     A_op,data_noisy, ...
     InitialGuess=w_initial, ...
@@ -241,8 +242,34 @@ end
     RelativeTolerance=options.RelativeTolerance, ...
     NoiseNorm=noiseNormForStopping, ...
     TrueSolution=w_data);
+elapsed_speed_cgls = toc;
+disp(elapsed_speed_cgls);
+
+tic;
+d = 2; % Dimension
+dt_src = t_src(2) - t_src(1);
+
+tic;
+B = MPSPreconditionerOp(cMax,d,derivativeOrders,numel(t_src),dt_src);
+elapsed_speed_B = toc;
+
+tic;
+[w_pcgls,info_pcgls] = solver_PCGLS( ...
+    A_op,data_noisy,B, ...
+    InitialGuess=w_initial, ...
+    MaxIterations=maxIterations, ...
+    RelativeTolerance=options.RelativeTolerance, ...
+    NoiseNorm=noiseNormForStopping, ...
+    TrueSolution=w_data);
+elapsed_speed_pcgls = toc;
+disp(elapsed_speed_pcgls);
+
+PCGLS_Total = elapsed_speed_pcgls+elapsed_speed_B;
+disp(PCGLS_Total);
+
 data_recovered = A_op.fwd(w_cgls);
 W_cgls = reshape(w_cgls,size(W_src));
+W_pcgls = reshape(w_pcgls,size(W_src));
 
 % Return results and diagnostic quantities without opening figures by
 % default, so this function is suitable for experiment loops.
@@ -260,6 +287,7 @@ results.noiseFraction = options.Noise_Percent;
 results.sourceTimeFunctions = sourceTimeFunctions;
 results.trueSourceSamples = W_src;
 results.recoveredSourceSamples = W_cgls;
+results.pcgls_recoveredSourceSamples = W_pcgls;
 results.directPressureValues = P.values;
 results.noiseFreeData = data_nf;
 results.noise = noise;
@@ -274,6 +302,7 @@ results.recoveredData = data_recovered;
 results.recoveredDataByReceiver = reshape( ...
     data_recovered,numel(t_rcv),numberOfReceivers);
 results.cglsInfo = info_cgls;
+results.pcglsInfo = info_pcgls;
 results.relativeSourceError = safeRelativeNorm( ...
     norm(w_cgls-w_data,2),norm(w_data,2));
 results.relativeErrorAgainstNoisyData = safeRelativeNorm( ...
