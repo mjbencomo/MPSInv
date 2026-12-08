@@ -22,6 +22,8 @@ function [x,info] = solver_PCGLS(A,b,M,options)
 %                       This replaces Algorithm 22's absolute tests and
 %                       the former Tolerance option.
 %     MaxIterations   Maximum completed updates, default A.dimDomain.
+%     NoiseNorm        Stops solver when the magnitude of error is less
+%                       than the added noise value.
 %
 %   INFO fields:
 %     flag                       0: tolerance met; 1: iteration limit;
@@ -58,6 +60,8 @@ function [x,info] = solver_PCGLS(A,b,M,options)
             {mustBeReal,mustBeFinite,mustBeNonnegative} = 0
         options.MaxIterations (1,1) double ...
             {mustBeInteger,mustBePositive} = A.dimDomain
+        options.NoiseNorm (1,1) double ...
+            {mustBeReal,mustBeFinite,mustBeNonnegative} = 0
     end
 
     if numel(b) ~= A.dimRange
@@ -136,6 +140,19 @@ function [x,info] = solver_PCGLS(A,b,M,options)
             message = 'Normal residual satisfies the relative/absolute tolerance.';
             break
         elseif k == maxit
+            break
+        end
+
+        if normalHist(k+1) <= stoppingThreshold
+            flag = 0;
+            message = 'Normal residual satisfies the relative/absolute tolerance.';
+            break
+        end
+
+        dataResidualNorm = dataHist(k + 1);
+        if options.NoiseNorm > 0 && dataResidualNorm <= options.NoiseNorm
+            flag = 0;
+            message = 'Data residual is at or below the noise norm.';
             break
         end
 

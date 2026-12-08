@@ -17,7 +17,7 @@ plotGreenCGLS2D(Experiment1);
 
 
 % Displaying Results
-info = Experiment1.cglsInfo;
+info = Experiment1.cglsInfo
 A_op = Experiment1.forwardOperator;
 
 fprintf('Size of A: %d x %d\n',A_op.dimRange,A_op.dimDomain)

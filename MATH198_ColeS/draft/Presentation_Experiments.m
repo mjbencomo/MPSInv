@@ -35,7 +35,7 @@ x_rcv, 0.65*ones(numel(x_rcv),1);
 0.25*ones(numel(y_rcv)-2,1), y_rcv(2:end-1);
 0.75*ones(numel(y_rcv)-2,1), y_rcv(2:end-1)];
 src_location0 = [0.5,0.45];
-src_loc = [src_location0];
+src_loc = src_location0;
 derivativeOrders = [0,0];
 tc0 = 0.35;
 w = {@(t) exp(-((t-tc0)/0.1).^2)};
@@ -60,7 +60,7 @@ tc1 = 0.35; tc2 = 0.35;
 w = {@(t) exp(-((t-tc1)/0.1).^2), ...
     @(t) exp(-((t-tc2)/0.1).^2)};
 
-Experiment3 = runGreenCGLS2D(rcv_loc,src_loc,derivativeOrders,w,StopAtNoiseLevel=true);
+Experiment3 = runGreenCGLS2D(rcv_loc,src_loc,derivativeOrders,w,StopAtNoiseLevel=false);
 plotGreenCGLS2D(Experiment3);
 
 %% Multipole Source
